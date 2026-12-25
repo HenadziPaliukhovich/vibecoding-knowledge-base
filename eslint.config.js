@@ -1,4 +1,8 @@
-import html from "eslint-plugin-html";
+import { createRequire } from "node:module";
+import process from "node:process";
+
+// npx installs the plugin next to the eslint binary, where a plain import cannot see it.
+const html = createRequire(process.argv[1])("eslint-plugin-html");
 
 export default [
   {
@@ -13,6 +17,8 @@ export default [
         localStorage: "readonly",
         navigator: "readonly",
         console: "readonly",
+        setTimeout: "readonly",
+        IntersectionObserver: "readonly",
       },
     },
     rules: {
@@ -25,7 +31,7 @@ export default [
   },
   {
     files: ["**/*.js"],
-    languageOptions: { ecmaVersion: 2022, sourceType: "script" },
+    languageOptions: { ecmaVersion: 2022, sourceType: "module" },
     rules: {
       "no-undef": "error",
       "no-unused-vars": "warn",
