@@ -4,7 +4,7 @@
 
 Static GitHub Pages site for Vibe Coding Bootcamp notes.
 
-- `/index.html` is the only user-facing page: a single linear 3-step flow (start a project -> create CLAUDE.md by prompt or download -> describe the idea and let Claude plan, implement, verify, commit, and deploy) with persistent progress. Keep it focused and free of optional navigation, duplicate reference material, and alternate workflows.
+- `/index.html` is the only user-facing page: a single linear 3-step flow (start a project -> create CLAUDE.md by prompt or download -> fill in the idea prompt and let Claude plan, implement, verify, commit, and deploy) with persistent progress and idea fields. Keep it focused and free of optional navigation, duplicate reference material, and alternate workflows.
 
 ## Architecture
 

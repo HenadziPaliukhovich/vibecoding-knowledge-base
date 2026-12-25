@@ -70,7 +70,11 @@ def test_ids_are_unique_and_anchors_resolve():
 
 def test_each_of_three_steps_has_a_checkbox():
     steps = [attrs["data-step"] for attrs in attributes("div") if "data-step" in attrs]
-    boxes = [attrs["data-step-checkbox"] for attrs in attributes("input")]
+    boxes = [
+        attrs["data-step-checkbox"]
+        for attrs in attributes("input")
+        if attrs.get("type") == "checkbox"
+    ]
     assert steps == boxes == ["1", "2", "3"]
 
 
