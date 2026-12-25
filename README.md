@@ -5,8 +5,8 @@ A focused three-step guide for turning an idea into a deployed product with Clau
 ## The flow
 
 1. Create a project folder and start Claude Code.
-2. Copy one prompt to create the project's `CLAUDE.md` working rules.
-3. Describe the idea; Claude operates as an agile team that refines, plans, implements, tests, reviews, commits, and deploys.
+2. Copy one prompt to create the project's `CLAUDE.md` working rules, or download the rules as a file.
+3. Fill in the project name, type, and idea (all optional) and copy the finished prompt; Claude operates as an agile team that refines, plans, implements, tests, reviews, commits, and deploys.
 
 ## Run locally
 
@@ -23,6 +23,8 @@ python3 -m pip install pytest git-filter-repo
 python3 -m pytest
 ```
 
+`tests/test_behavior.py` runs the page in headless Chrome or Chromium and is skipped when neither is installed.
+
 ## Deploy
 
 GitHub Pages deploys automatically after a push to `main`; pull requests run the same checks without deploying:
@@ -37,7 +39,7 @@ GitHub Pages deploys automatically after a push to `main`; pull requests run the
 - `.claude/hooks/` — Claude Code hooks (see below)
 - `.claude/skills/` — code review, debugging, deploy, and git safety skills
 - `artifacts/` — reusable prompts, a code review checklist, a `CLAUDE.md` template, and a script that strips AI attribution from git history; not part of the deployed site
-- `tests/` — pytest suite for the hooks, the page, and the history script
+- `tests/` — pytest suite for the hooks, the page and its behavior, and the history script
 
 ## Hooks
 

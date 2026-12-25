@@ -40,9 +40,9 @@
 }
 :root,[data-theme="light"]{
   --bg:#f6f0e6;--surface:#fffcf7;--surface-2:#f0e8dc;--surface-3:#e8ded0;
-  --ink:#1d1d1b;--ink-2:#504d47;--ink-3:#777269;--inverse:#fffaf2;
-  --accent:#cc684f;--accent-hover:#ae503b;--accent-soft:#efd1c7;
-  --sage:#69775b;--sage-soft:#dce1d3;--gold:#b3813d;
+  --ink:#1d1d1b;--ink-2:#504d47;--ink-3:#6c6860;--inverse:#fffaf2;
+  --accent:#ab4a32;--accent-hover:#8f3c28;--accent-soft:#f6e3db;
+  --sage:#5a664e;--sage-soft:#dce1d3;--gold:#b3813d;
   --line:oklch(.26 .025 66 / .16);--line-strong:oklch(.26 .025 66 / .28);
   --code:#1d1d1b;--code-2:#282724;--code-text:#f4eee4;
   --shadow-sm:0 1px 2px oklch(.28 .025 60 / .06),0 6px 18px oklch(.28 .025 60 / .05);
@@ -52,7 +52,7 @@
 [data-theme="dark"]{
   --bg:#191816;--surface:#22211e;--surface-2:#2a2824;--surface-3:#34312c;
   --ink:#f1eadf;--ink-2:#c0b8ac;--ink-3:#918a80;--inverse:#1b1916;
-  --accent:#df8268;--accent-hover:#ee9a82;--accent-soft:#4b3029;
+  --accent:#df8268;--accent-hover:#ee9a82;--accent-soft:#452c25;
   --sage:#a8b596;--sage-soft:#30382b;--gold:#d1a365;
   --line:oklch(.9 .02 75 / .12);--line-strong:oklch(.9 .02 75 / .22);
   --code:#11110f;--code-2:#1a1917;--code-text:#eee7dc;
@@ -67,7 +67,7 @@ img,svg{display:block;max-width:100%;height:auto}
 h1,h2,h3{font-family:var(--font-display);font-weight:500;line-height:.98;text-wrap:balance;letter-spacing:-.035em}
 p,li{max-width:68ch;text-wrap:pretty}
 a{color:inherit}button{font:inherit;color:inherit}
-button,a,input{transition:color var(--ease),background var(--ease),border-color var(--ease),box-shadow var(--ease),transform var(--ease)}
+button,a,input,select,textarea{transition:color var(--ease),background var(--ease),border-color var(--ease),box-shadow var(--ease),transform var(--ease)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:var(--radius-sm)}
 ::selection{background:var(--accent-soft);color:var(--ink)}
 .wrap{width:min(calc(100% - 2rem),var(--content));margin-inline:auto}
@@ -99,7 +99,7 @@ button,a,input{transition:color var(--ease),background var(--ease),border-color 
 .lead{margin-top:var(--space-6);max-width:34rem;font-size:var(--text-lg);line-height:1.45;color:var(--ink-2)}
 .hero-cta{display:flex;align-items:center;gap:var(--space-5);flex-wrap:wrap;margin-top:var(--space-8)}
 .btn{min-height:3.25rem;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding:0 var(--space-6);border-radius:var(--radius-full);font-size:var(--text-sm);font-weight:700;text-decoration:none;border:1px solid transparent;cursor:pointer}
-.btn svg{width:1rem;transition:transform var(--ease)}.btn.primary{background:var(--accent);color:#fffaf3;box-shadow:0 8px 22px color-mix(in oklab,var(--accent) 27%,transparent)}
+.btn svg{width:1rem;transition:transform var(--ease)}.btn.primary{background:var(--accent);color:var(--inverse);box-shadow:0 8px 22px color-mix(in oklab,var(--accent) 27%,transparent)}
 @media(hover:hover){.btn.primary:hover{background:var(--accent-hover);transform:translateY(-2px);box-shadow:0 12px 28px color-mix(in oklab,var(--accent) 36%,transparent)}.btn:hover svg{transform:translateX(4px)}}
 .hero-note{font-size:var(--text-xs);font-weight:650;color:var(--ink-3)}
 .hero-proof{display:flex;gap:var(--space-6);margin-top:var(--space-10);padding-top:var(--space-6);border-top:1px solid var(--line)}
@@ -119,7 +119,7 @@ button,a,input{transition:color var(--ease),background var(--ease),border-color 
 @keyframes float-card{0%,100%{transform:rotate(1.5deg) translateY(0)}50%{transform:rotate(.8deg) translateY(-8px)}}@keyframes float-tab{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(-2deg) translateY(7px)}}@keyframes blink{50%{opacity:0}}
 
 /* Role rail */
-.role-rail{overflow:hidden;border-bottom:1px solid var(--line);background:var(--accent);color:#fffaf3}
+.role-rail{overflow:hidden;border-bottom:1px solid var(--line);background:var(--accent);color:var(--inverse)}
 .role-track{width:min(calc(100% - 2rem),var(--content));min-height:4.5rem;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:var(--space-6);overflow-x:auto;scrollbar-width:none;font-size:var(--text-xs);font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}.role-track::-webkit-scrollbar{display:none}.role-track span{display:inline-flex;align-items:center;gap:var(--space-6)}.role-track span:not(:last-child)::after{content:"✦";font-size:.65rem;opacity:.62}
 
 /* Scroll polish: content stays visible even if scripting fails. */
@@ -137,22 +137,23 @@ button,a,input{transition:color var(--ease),background var(--ease),border-color 
 .step-marker{position:relative;z-index:2;width:2.75rem;height:2.75rem;display:grid;place-items:center;border:1px solid var(--line-strong);border-radius:50%;background:var(--surface);font:700 var(--text-sm) var(--font-mono);color:var(--ink-3);transition:all var(--ease)}.step-marker svg{display:none;width:1.2rem}
 .step-card{position:relative;overflow:hidden;padding:var(--space-8);border:1px solid var(--line);border-radius:var(--radius-xl);background:var(--bg);box-shadow:var(--shadow-sm);transition:border-color var(--ease),box-shadow var(--ease),transform var(--ease),background var(--ease)}
 .step-card::after{content:attr(data-index);position:absolute;right:-.05em;top:-.28em;font-family:var(--font-display);font-size:8rem;line-height:1;color:color-mix(in oklab,var(--ink) 4%,transparent);pointer-events:none}
-.step.active .step-card{border-color:color-mix(in oklab,var(--accent) 50%,var(--line));box-shadow:var(--shadow-md);transform:translateY(-3px)}.step.active .step-marker{background:var(--accent);border-color:var(--accent);color:#fffaf3;box-shadow:0 0 0 .4rem var(--accent-soft)}
+.step.active .step-card{border-color:color-mix(in oklab,var(--accent) 50%,var(--line));box-shadow:var(--shadow-md);transform:translateY(-3px)}.step.active .step-marker{background:var(--accent);border-color:var(--accent);color:var(--inverse);box-shadow:0 0 0 .4rem var(--accent-soft)}
 .next-badge{display:none;position:relative;z-index:1;width:max-content;margin-bottom:var(--space-4);padding:.2rem .6rem;border-radius:var(--radius-full);background:var(--accent-soft);color:var(--accent);font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.08em}.step.active .next-badge{display:block}
 .step-top{position:relative;z-index:1;display:flex;align-items:start;justify-content:space-between;gap:var(--space-4)}.step-top h3{max-width:18ch;font-size:var(--text-xl);line-height:1.08}.step-tag{flex:0 0 auto;padding:.25rem .65rem;border:1px solid var(--line);border-radius:var(--radius-full);font-size:var(--text-xs);font-weight:700;color:var(--ink-3);background:var(--surface)}
 .step-card>p{position:relative;z-index:1;margin-top:var(--space-4);color:var(--ink-2);font-size:var(--text-sm)}.step-card>p code,.hint code{font:600 .92em var(--font-mono);color:var(--accent)}
 .code-label{display:block;margin:var(--space-6) 0 var(--space-2);font-size:var(--text-xs);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-pre{position:relative;z-index:1;max-height:31rem;overflow:auto;padding:var(--space-8) var(--space-5) var(--space-5);border:1px solid oklch(1 0 0 / .06);border-radius:var(--radius-lg);background:var(--code)!important;color:var(--code-text);box-shadow:inset 0 1px oklch(1 0 0 / .04)}pre::before{content:"";position:absolute;left:var(--space-4);top:var(--space-4);width:.5rem;height:.5rem;border-radius:50%;background:#df8268;box-shadow:.8rem 0 #d6a95c,1.6rem 0 #839b70}pre code{font:500 .78rem/1.7 var(--font-mono);white-space:pre-wrap;word-break:break-word;background:transparent!important}.copy-btn{position:absolute;right:var(--space-3);top:var(--space-3);z-index:3;min-height:2rem;padding:0 var(--space-3);border:1px solid oklch(1 0 0 / .14);border-radius:var(--radius-full);background:var(--code-2);color:#d7d0c5;font-size:var(--text-xs);font-weight:700;cursor:pointer}.copy-btn:hover{color:#fff;background:#35332f}
+pre{position:relative;z-index:1;max-height:31rem;overflow:auto;padding:var(--space-8) var(--space-5) var(--space-5);border:1px solid oklch(1 0 0 / .06);border-radius:var(--radius-lg);background:var(--code)!important;color:var(--code-text);box-shadow:inset 0 1px oklch(1 0 0 / .04)}pre::before{content:"";position:absolute;left:var(--space-4);top:var(--space-4);width:.5rem;height:.5rem;border-radius:50%;background:#df8268;box-shadow:.8rem 0 #d6a95c,1.6rem 0 #839b70}pre code{font:500 .78rem/1.7 var(--font-mono);white-space:pre-wrap;word-break:break-word;background:transparent!important}.copy-btn{position:absolute;right:var(--space-3);top:var(--space-3);z-index:3;min-height:2rem;padding:0 var(--space-3);border:1px solid oklch(1 0 0 / .14);border-radius:var(--radius-full);background:var(--code-2);color:#d7d0c5;font-size:var(--text-xs);font-weight:700;cursor:pointer}.download-btn{right:6.5rem}#rules-prompt{padding-top:var(--space-12)}.copy-btn:hover{color:#fff;background:#35332f}
 .hint{position:relative;z-index:1;display:grid;grid-template-columns:1.25rem 1fr;gap:var(--space-3);margin-top:var(--space-4);padding:var(--space-4);border-radius:var(--radius-lg);background:var(--surface-2);color:var(--ink-2);font-size:var(--text-xs)}.hint svg{width:1.15rem;margin-top:.12rem;color:var(--gold)}.substeps{position:relative;z-index:1;margin:var(--space-5) 0 0 var(--space-5);color:var(--ink-2);font-size:var(--text-sm)}.substeps li+li{margin-top:var(--space-2)}
+.idea-fields{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--space-4);margin-top:var(--space-6)}.idea-fields label{display:grid;gap:var(--space-2);font-size:var(--text-xs);font-weight:700;color:var(--ink-2)}.idea-fields .wide{grid-column:1/-1}.idea-fields :is(input,select,textarea){width:100%;min-height:2.75rem;padding:var(--space-2) var(--space-3);border:1px solid var(--ink-3);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);font:500 1rem/1.5 var(--font-body)}.idea-fields textarea{resize:vertical}.idea-fields ::placeholder{color:var(--ink-3);opacity:1}
 .done-toggle{position:relative;z-index:1;display:flex;align-items:center;gap:var(--space-3);min-height:3.35rem;margin-top:var(--space-6);padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);font-size:var(--text-sm);font-weight:650;cursor:pointer}.done-toggle input{position:absolute;opacity:0;pointer-events:none}.done-toggle input:focus-visible+svg{outline:2px solid var(--accent);outline-offset:4px}.done-toggle>svg{width:1.5rem;height:1.5rem;padding:.23rem;border:1px solid var(--line-strong);border-radius:.4rem;color:transparent}.done-toggle:hover{border-color:var(--line-strong);transform:translateY(-1px)}
 .step.done .step-marker{background:var(--sage);border-color:var(--sage);color:var(--inverse)}.step.done .step-marker span{display:none}.step.done .step-marker svg{display:block}.step.done .step-card{background:color-mix(in oklab,var(--sage-soft) 40%,var(--bg));box-shadow:none}.step.done .next-badge{display:none}.step.done .done-toggle{background:var(--sage-soft);border-color:transparent;color:var(--sage)}.step.done .done-toggle>svg{color:var(--sage);border-color:var(--sage)}
-.completion{display:none;margin:var(--space-12) 0 0 calc(2.75rem + var(--space-6));padding:var(--space-10);border-radius:var(--radius-xl);background:var(--accent);color:#fffaf3;box-shadow:var(--shadow-md)}.all-done .completion{display:block;animation:reveal .65s var(--ease-slow) both}.completion .eyebrow{color:#fffaf3;margin-bottom:var(--space-3);opacity:.85}.completion h3{font-size:var(--text-2xl)}.completion p{margin-top:var(--space-4);font-size:var(--text-sm);color:#f8ded6}@keyframes reveal{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.completion{display:none;margin:var(--space-12) 0 0 calc(2.75rem + var(--space-6));padding:var(--space-10);border-radius:var(--radius-xl);background:var(--accent);color:var(--inverse);box-shadow:var(--shadow-md)}.all-done .completion{display:block;animation:reveal .65s var(--ease-slow) both}.completion .eyebrow{color:inherit;margin-bottom:var(--space-3)}.completion h3{font-size:var(--text-2xl)}.completion p{margin-top:var(--space-4);font-size:var(--text-sm);color:var(--accent-soft)}@keyframes reveal{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 
 /* Footer */
 .site-footer{padding:var(--space-8) 0;background:var(--ink);color:var(--inverse)}.footer-row{display:flex;justify-content:space-between;align-items:center;gap:var(--space-6);font-size:var(--text-xs)}.footer-row p{color:color-mix(in oklab,var(--inverse) 62%,transparent)}.footer-mark{display:flex;align-items:center;gap:var(--space-2);font-weight:700}.footer-mark svg{width:1.4rem;color:var(--accent)}
 
 @media(max-width:960px){.hero-grid{grid-template-columns:1fr}.hero h1{max-width:10ch}.team-stage{min-height:31rem}.team-card{width:min(90%,34rem)}.team-tab{left:1rem}.team-stage::before{right:1rem}.hero-proof{max-width:34rem}}
-@media(max-width:640px){.wrap{width:min(calc(100% - 1.25rem),var(--content))}.brand-kicker{display:none}.nav-row{min-height:4rem}.progress-shell{top:4rem}.progress-inner{grid-template-columns:auto 1fr;gap:var(--space-3)}#progress-pct{display:none}.hero{padding-top:var(--space-16)}.hero h1{font-size:clamp(3rem,16vw,4.6rem)}.lead{font-size:var(--text-base)}.hero-proof{gap:var(--space-4)}.proof-item strong{font-size:var(--text-lg)}.team-stage{min-height:29rem;margin-inline:-.2rem}.team-card{width:96%;transform:none;animation:none}.team-stage::before,.team-tab{display:none}.team-card::before{left:1rem}.team-bar,.team-body{padding-left:var(--space-8)}.pipe-row{grid-template-columns:1rem 5rem 1fr}.pipe-state{display:none}.flow{padding-top:var(--space-20)}.flow-header{grid-template-columns:1fr;align-items:start}.flow-header h2{font-size:clamp(2.35rem,12vw,3.6rem)}.timeline::before{left:1.1rem}.step{grid-template-columns:2.25rem minmax(0,1fr);gap:var(--space-3)}.step-marker{width:2.25rem;height:2.25rem}.step-card{padding:var(--space-5)}.step-card::after{font-size:5rem}.step-top{display:grid}.step-tag{width:max-content}.completion{margin-left:calc(2.25rem + var(--space-3));padding:var(--space-6)}.footer-row{align-items:flex-start;flex-direction:column}}
+@media(max-width:640px){.download-btn{right:var(--space-3);top:3.25rem}#rules-prompt{padding-top:5.25rem}.wrap{width:min(calc(100% - 1.25rem),var(--content))}.brand-kicker{display:none}.nav-row{min-height:4rem}.progress-shell{top:4rem}.progress-inner{grid-template-columns:auto 1fr;gap:var(--space-3)}#progress-pct{display:none}.hero{padding-top:var(--space-16)}.hero h1{font-size:clamp(3rem,16vw,4.6rem)}.lead{font-size:var(--text-base)}.hero-proof{gap:var(--space-4)}.proof-item strong{font-size:var(--text-lg)}.team-stage{min-height:29rem;margin-inline:-.2rem}.team-card{width:96%;transform:none;animation:none}.team-stage::before,.team-tab{display:none}.team-card::before{left:1rem}.team-bar,.team-body{padding-left:var(--space-8)}.pipe-row{grid-template-columns:1rem 5rem 1fr}.pipe-state{display:none}.flow{padding-top:var(--space-20)}.flow-header{grid-template-columns:1fr;align-items:start}.flow-header h2{font-size:clamp(2.35rem,12vw,3.6rem)}.timeline::before{left:1.1rem}.step{grid-template-columns:2.25rem minmax(0,1fr);gap:var(--space-3)}.step-marker{width:2.25rem;height:2.25rem}.step-card{padding:var(--space-5)}.step-card::after{font-size:5rem}.step-top{display:grid}.step-tag{width:max-content}.completion{margin-left:calc(2.25rem + var(--space-3));padding:var(--space-6)}.footer-row{align-items:flex-start;flex-direction:column}}
 @media(max-width:390px){.hero-proof{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2)}.proof-item strong{font-size:1.25rem}.proof-item span{font-size:.7rem}.team-body h2{font-size:1.45rem}.pipe-roles{font-size:.68rem}.step{gap:var(--space-2)}.step-card{padding:var(--space-4)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
@@ -233,7 +234,7 @@ pre{position:relative;z-index:1;max-height:31rem;overflow:auto;padding:var(--spa
   <div class="wrap">
     <div class="flow-header" data-reveal>
       <div class="flow-title"><span class="eyebrow">The playbook</span><h2>Three moves. Then ship.</h2></div>
-      <button class="reset-link" id="reset-progress">Reset progress</button>
+      <button class="reset-link" id="reset-progress">Reset progress and idea</button>
     </div>
 
     <div class="timeline" id="timeline">
@@ -256,7 +257,7 @@ claude</code></pre>
         <div class="step-card" data-index="02" data-reveal><span class="next-badge">Next up</span>
           <div class="step-top"><h3>Set the working rules</h3><span class="step-tag">5 min</span></div>
           <p>One prompt creates <code>CLAUDE.md</code> — Claude becomes a coordinated agile team that refines, plans, builds, tests, reviews, and releases your product.</p>
-          <span class="code-label">Prompt for Claude Code</span><pre><button class="copy-btn">Copy</button><code class="language-plaintext">You are my coordinated agile delivery team. I am the Product Owner: I set priorities, approve scope, and accept the result. You own delivery and coordinate these role passes yourself: Product Manager, Business Analyst, UX Designer when UI is involved, Software Architect, Developer, QA Engineer, Security Reviewer, Code Reviewer, DevOps Engineer, and Scrum Master.
+          <span class="code-label">Prompt for Claude Code</span><pre id="rules-prompt"><button class="copy-btn download-btn" id="download-rules">Download CLAUDE.md</button><button class="copy-btn">Copy</button><code class="language-plaintext">You are my coordinated agile delivery team. I am the Product Owner: I set priorities, approve scope, and accept the result. You own delivery and coordinate these role passes yourself: Product Manager, Business Analyst, UX Designer when UI is involved, Software Architect, Developer, QA Engineer, Security Reviewer, Code Reviewer, DevOps Engineer, and Scrum Master.
 
 Create CLAUDE.md with a short project overview, the detected stack, and exact commands for install, run, test, lint, and build. Add an Agile team operating model with these rules:
 
@@ -296,6 +297,7 @@ Then add these delivery rules:
 13. A task is done only when: acceptance criteria are met; changed behavior has tests or an explicit reason why tests do not apply; required tests, lint, and build pass; errors and edge cases are handled; the staged diff contains no secrets or unrelated changes; and the result is manually verified in the main user scenario. End every completed task with: Done · Changed · Checked · What I need you to check · Next.
 
 Show me the CLAUDE.md content and summarise it in plain language. Do not implement anything yet.</code></pre>
+          <div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.29 3.86l-8.48 14.7A1 1 0 0 0 2.66 20h18.68a1 1 0 0 0 .87-1.44l-8.48-14.7a1 1 0 0 0-1.74 0Z"/></svg><span>Prefer a file? Download the same rules as <code>CLAUDE.md</code>, save it in the project folder, and ask Claude to add the project overview, stack, and commands.</span></div>
           <label class="done-toggle"><input type="checkbox" data-step-checkbox="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span class="done-label">CLAUDE.md is created and the rules are clear</span></label>
         </div>
       </div>
@@ -305,7 +307,12 @@ Show me the CLAUDE.md content and summarise it in plain language. Do not impleme
         <div class="step-card" data-index="03" data-reveal><span class="next-badge">Next up</span>
           <div class="step-top"><h3>Describe your idea — Claude does the rest</h3><span class="step-tag">Build</span></div>
           <p>Tell Claude what you want to build. Its agile roles refine, plan, implement, test, review, commit, and deploy — you approve the scope and accept the result.</p>
-          <span class="code-label">Prompt</span><pre><button class="copy-btn">Copy</button><code class="language-plaintext">Here is my idea: [describe it in your own words].
+          <div class="idea-fields" role="group" aria-label="Your project">
+            <label>Project name<input type="text" data-idea="name" autocomplete="off" placeholder="Recipe box"></label>
+            <label>Project type<select data-idea="type" autocomplete="off"><option value="">Not sure yet</option><option>Website</option><option>API</option><option>CLI</option><option>Bot</option></select></label>
+            <label class="wide">Your idea<textarea data-idea="idea" rows="3" autocomplete="off" placeholder="What it does and who it is for"></textarea></label>
+          </div>
+          <span class="code-label">Prompt</span><pre id="idea-prompt"><button class="copy-btn">Copy</button><code class="language-plaintext">Here is my idea: [describe it in your own words].
 
 Follow the working rules. Start by asking only the questions you need. Do not change any files yet.</code></pre>
           <div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.29 3.86l-8.48 14.7A1 1 0 0 0 2.66 20h18.68a1 1 0 0 0 .87-1.44l-8.48-14.7a1 1 0 0 0-1.74 0Z"/></svg><span>Press <code>Shift+Tab</code> in terminal to enable Plan Mode — Claude cannot touch files until you approve.</span></div>
@@ -351,11 +358,16 @@ Follow the working rules. Start by asking only the questions you need. Do not ch
   const total=steps.length;
   const progressKey='vibe_flow_progress';
   const themeKey='vibe_flow_theme';
+  const ideaKey='vibe_flow_idea';
+  const ideaFields=Array.prototype.slice.call(document.querySelectorAll('[data-idea]'));
+  const ideaPrompt=document.querySelector('#idea-prompt code');
+  const ideaTemplate=ideaPrompt.textContent;
 
   function safeGet(key){try{return localStorage.getItem(key)}catch(e){return null}}
   function safeSet(key,value){try{localStorage.setItem(key,value)}catch(e){}}
   function safeRemove(key){try{localStorage.removeItem(key)}catch(e){}}
-  function loadProgress(){try{return JSON.parse(safeGet(progressKey)||'{}')}catch(e){return {}}}
+  function loadJson(key){try{return JSON.parse(safeGet(key))||{}}catch(e){return {}}}
+  function loadProgress(){return loadJson(progressKey)}
   function saveProgress(value){safeSet(progressKey,JSON.stringify(value))}
   function currentStep(progress){return steps.find(function(step){return !progress[step.dataset.step]})||steps[steps.length-1]}
 
@@ -388,10 +400,48 @@ Follow the working rules. Start by asking only the questions you need. Do not ch
     });
   });
 
-  const reset=document.getElementById('reset-progress');
-  if(reset) reset.addEventListener('click',function(){safeRemove(progressKey);draw()});
+  function drawIdea(){
+    const values={};
+    ideaFields.forEach(function(field){values[field.dataset.idea]=field.value.trim()});
+    const details=(values.name?'Project name: '+values.name+'\n':'')+(values.type?'Project type: '+values.type+'\n':'');
+    ideaPrompt.textContent=details+ideaTemplate.replace('[describe it in your own words].',function(blank){return values.idea||blank});
+  }
+  function fillIdea(){
+    const saved=loadJson(ideaKey);
+    ideaFields.forEach(function(field){field.value=saved[field.dataset.idea]||''});
+    drawIdea();
+  }
+  ideaFields.forEach(function(field){
+    field.addEventListener('input',function(){
+      const values={};
+      ideaFields.forEach(function(item){values[item.dataset.idea]=item.value});
+      safeSet(ideaKey,JSON.stringify(values));
+      drawIdea();
+    });
+  });
+  fillIdea();
 
-  document.querySelectorAll('.copy-btn').forEach(function(button){
+  const reset=document.getElementById('reset-progress');
+  if(reset) reset.addEventListener('click',function(){safeRemove(progressKey);safeRemove(ideaKey);draw();fillIdea()});
+
+  function rulesFile(prompt){
+    return '# Working rules\n\n'+prompt
+      .replace(/^Create CLAUDE\.md .*$/m,'## Agile team operating model')
+      .replace(/^Then add these delivery rules:$/m,'## Delivery rules')
+      .replace(/\n+Show me the CLAUDE\.md [^]*$/,'\n');
+  }
+
+  const download=document.getElementById('download-rules');
+  if(download) download.addEventListener('click',function(){
+    const rules=rulesFile(document.querySelector('#rules-prompt code').textContent);
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([rules],{type:'text/markdown'}));
+    link.download='CLAUDE.md';
+    link.click();
+    setTimeout(function(){URL.revokeObjectURL(link.href)},1000);
+  });
+
+  document.querySelectorAll('.copy-btn:not(.download-btn)').forEach(function(button){
     button.addEventListener('click',function(){
       const code=button.parentElement.querySelector('code');
       const text=code?code.textContent:'';
