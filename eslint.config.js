@@ -5,6 +5,7 @@ import process from "node:process";
 const html = createRequire(process.argv[1])("eslint-plugin-html");
 
 export default [
+  { ignores: ["vendor/"] },
   {
     files: ["**/*.html"],
     plugins: { html },

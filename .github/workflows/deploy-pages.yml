@@ -111,7 +111,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir _site
-          cp index.html favicon.svg .nojekyll _site/
+          cp --parents index.html favicon.svg .nojekyll vendor/highlight.min.js vendor/highlight-github-dark.min.css vendor/highlight-LICENSE.txt _site/
 
       - name: Upload site
         uses: actions/upload-pages-artifact@v4

@@ -96,6 +96,26 @@ DEFAULT_PROMPT = (
 )
 
 
+def test_next_step_appears_only_after_all_three_steps(run):
+    result = run(
+        "const seen=[];const shown=function(){seen.push(getComputedStyle(el('#completion')).display!=='none')};"
+        "shown();for(const box of document.querySelectorAll('[data-step-checkbox]')){box.click();shown()}"
+        "document.querySelector('[data-step-checkbox]').click();shown();return seen"
+    )
+    assert result == [False, False, False, True, False]
+
+
+def test_every_command_and_prompt_can_be_copied(run):
+    result = run(
+        "const blocks=Array.from(document.querySelectorAll('pre'));"
+        "for(const block of blocks)block.querySelector('.copy-btn:not(.download-btn)').click();"
+        "return {copied,texts:blocks.map(function(block){return block.querySelector('code').textContent})}"
+    )
+    assert len(result["texts"]) == 8
+    assert result["copied"] == result["texts"]
+    assert all(text.strip() and "Copy" not in text for text in result["texts"])
+
+
 def test_empty_fields_keep_the_generic_prompt(run):
     result = run(
         FILL + "const start=prompt();fill('name','  ');fill('idea','\\n');"

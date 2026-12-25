@@ -1,4 +1,5 @@
 import re
+import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -98,6 +99,48 @@ def test_every_local_asset_is_published():
     assert local
     for ref in local:
         assert ref.removeprefix("./") in published
+
+
+def test_collected_site_has_every_local_asset(tmp_path):
+    command = re.search(r"cp .+ _site/", WORKFLOW)[0].replace("_site/", str(tmp_path))
+    subprocess.run(command, shell=True, cwd=ROOT, check=True)
+    for tag, attrs in PAGE.elements:
+        ref = attrs.get("href") or attrs.get("src") or "#"
+        if tag in {"link", "script"} and not re.match(r"https?:|#", ref):
+            assert (tmp_path / ref).is_file()
+
+
+def test_only_the_fonts_are_external_and_they_do_not_block_the_page():
+    assert [a["src"] for a in attributes("script") if "https:" in a.get("src", "")] == []
+    sheets = [
+        attrs
+        for attrs in attributes("link")
+        if attrs["rel"] == "stylesheet" and "https:" in attrs["href"]
+    ]
+    assert len(sheets) == 1
+    assert sheets[0]["media"] == "print"
+    assert sheets[0]["onload"] == "this.media='all'"
+
+
+def test_external_links_open_safely():
+    links = [attrs for attrs in attributes("a") if attrs["href"].startswith("http")]
+    assert links
+    for attrs in links:
+        assert attrs["target"] == "_blank"
+        assert attrs["rel"] == "noopener noreferrer"
+
+
+def test_commands_work_in_every_shell():
+    commands = re.findall(r'<code class="language-bash">(.*?)</code>', SOURCE, re.S)
+    assert any("git init" in command for command in commands)
+    # Windows PowerShell 5 does not know this separator.
+    assert not any("&&" in command or "&amp;&amp;" in command for command in commands)
+
+
+def test_rules_ask_for_one_approval():
+    rules = re.search(r'id="rules-prompt">.*?<code[^>]*>(.*?)</code>', SOURCE, re.S)[1]
+    assert rules.count("Wait for my approval") == 1
+    assert "Ask me for one scope approval" in rules
 
 
 def tokens(theme):
