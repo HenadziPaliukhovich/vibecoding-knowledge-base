@@ -19,6 +19,8 @@ export default [
         console: "readonly",
         setTimeout: "readonly",
         IntersectionObserver: "readonly",
+        Blob: "readonly",
+        URL: "readonly",
       },
     },
     rules: {

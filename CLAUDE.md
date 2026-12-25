@@ -4,11 +4,11 @@
 
 Static GitHub Pages site for Vibe Coding Bootcamp notes.
 
-- `/index.html` is the only user-facing page: a single linear 3-step flow (start a project -> create CLAUDE.md -> describe the idea and let Claude plan, implement, verify, commit, and deploy) with persistent progress. Keep it focused and free of optional navigation, duplicate reference material, and alternate workflows.
+- `/index.html` is the only user-facing page: a single linear 3-step flow (start a project -> create CLAUDE.md by prompt or download -> describe the idea and let Claude plan, implement, verify, commit, and deploy) with persistent progress. Keep it focused and free of optional navigation, duplicate reference material, and alternate workflows.
 
 ## Architecture
 
-Everything lives in one file: `index.html` contains the markup, an inline `<style>` block, and an inline `<script>` block — there is no separate CSS/JS file and no bundler. `.claude/hooks/*.py` are Claude Code hooks wired through `.claude/settings.json`: they inspect commands Claude Code is about to run, so commits made from a plain terminal are not checked. The lint hook calls `npx` (ESLint/Prettier), so it needs Node and a network connection. `tests/` holds the pytest suite for the hooks, the page, and the history script; run it with `python3 -m pytest`. `artifacts/` holds reusable prompts and templates. Only `index.html`, `favicon.svg`, and `.nojekyll` are deployed; add any new asset to the `cp` line in `.github/workflows/deploy-pages.yml`.
+Everything lives in one file: `index.html` contains the markup, an inline `<style>` block, and an inline `<script>` block — there is no separate CSS/JS file and no bundler. `.claude/hooks/*.py` are Claude Code hooks wired through `.claude/settings.json`: they inspect commands Claude Code is about to run, so commits made from a plain terminal are not checked. The lint hook calls `npx` (ESLint/Prettier), so it needs Node and a network connection. `tests/` holds the pytest suite for the hooks, the page, and the history script; run it with `python3 -m pytest`. `tests/test_behavior.py` drives the page in headless Chrome and is skipped locally if no browser is on `PATH`; in CI a missing browser fails the run. `artifacts/` holds reusable prompts and templates. Only `index.html`, `favicon.svg`, and `.nojekyll` are deployed; add any new asset to the `cp` line in `.github/workflows/deploy-pages.yml`.
 
 ## Known gotchas
 
@@ -17,6 +17,7 @@ Everything lives in one file: `index.html` contains the markup, an inline `<styl
 - `require_tests_before_commit.py` only checks that a test file is staged; it does not run the tests. For a logic-free HTML copy edit, commit with `CONTENT_ONLY=1 git commit ...`.
 - The commit hooks read the index before the command runs, so `git add ... && git commit` and `git commit -a` bypass them. Stage first, then commit in a separate command.
 - `git push` and any `npx`-based check will hang or fail in network-restricted sandboxes; run them from a terminal with real internet access.
+- The `CLAUDE.md` download is built from the step 2 prompt by `rulesFile()`, which matches the setup sentences by their opening words. Update it when rewording those sentences.
 
 ## Technical constraints
 
