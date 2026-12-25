@@ -2,6 +2,8 @@ import re
 from html.parser import HTMLParser
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).parents[1]
 SOURCE = (ROOT / "index.html").read_text(encoding="utf-8")
 WORKFLOW = (ROOT / ".github" / "workflows" / "deploy-pages.yml").read_text(encoding="utf-8")
@@ -92,3 +94,56 @@ def test_every_local_asset_is_published():
     assert local
     for ref in local:
         assert ref.removeprefix("./") in published
+
+
+def tokens(theme):
+    block = re.search(r'\[data-theme="%s"\]\{(.*?)\n\}' % theme, SOURCE, re.S)[1]
+    return dict(re.findall(r"--([\w-]+):(#[0-9a-f]{6});", block))
+
+
+def luminance(color):
+    channels = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    red, green, blue = (
+        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels
+    )
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def contrast(first, second):
+    dark, light = sorted((luminance(first), luminance(second)))
+    return (light + 0.05) / (dark + 0.05)
+
+
+def test_contrast_formula_matches_wcag_reference_values():
+    assert contrast("#ffffff", "#000000") == pytest.approx(21)
+    assert contrast("#777777", "#ffffff") == pytest.approx(4.48, abs=0.01)
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize(
+    ("text", "background"),
+    [
+        ("ink-2", "bg"),
+        ("ink-2", "surface-2"),
+        ("ink-3", "bg"),
+        ("ink-3", "surface"),
+        ("accent", "bg"),
+        ("accent", "surface"),
+        ("accent", "surface-2"),
+        ("accent", "accent-soft"),
+        ("inverse", "accent"),
+        ("inverse", "accent-hover"),
+        ("sage", "surface"),
+        ("sage", "sage-soft"),
+    ],
+)
+def test_text_tokens_meet_wcag_aa(theme, text, background):
+    colors = tokens(theme)
+    assert contrast(colors[text], colors[background]) >= 4.5
+
+
+def test_text_on_accent_follows_the_theme():
+    rules = re.findall(r"\{([^{}]*background:var\(--accent\)[^{}]*)\}", SOURCE)
+    colors = [match[1] for rule in rules if (match := re.search(r"(?<!-)color:([^;}]+)", rule))]
+    assert len(colors) == 4
+    assert set(colors) == {"var(--inverse)"}
