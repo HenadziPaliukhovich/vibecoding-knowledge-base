@@ -1,3 +1,5 @@
 artifacts/
 .claude/
 node_modules/
+# Compact hand-formatted page; Prettier would rewrite nearly every line.
+index.html

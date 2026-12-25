@@ -3,16 +3,11 @@ name: Validate and Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
   validate:
@@ -87,18 +82,21 @@ jobs:
           PY
           for file in /tmp/*.js; do [ -e "$file" ] && node --check "$file"; done
 
-      - name: Run Python tests when present
+      - name: Run tests
         run: |
-          if [ -f requirements.txt ]; then python3 -m pip install -r requirements.txt; fi
-          if [ -f pyproject.toml ] || [ -d tests ]; then
-            python3 -m pip install pytest
-            python3 -m pytest
-          else
-            echo "No Python test suite found; skipping pytest."
-          fi
+          python3 -m pip install pytest git-filter-repo
+          python3 -m pytest
 
   deploy:
     needs: validate
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -110,10 +108,15 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      - name: Collect site files
+        run: |
+          mkdir _site
+          cp index.html favicon.svg .nojekyll _site/
+
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: _site
 
       - name: Deploy
         id: deployment

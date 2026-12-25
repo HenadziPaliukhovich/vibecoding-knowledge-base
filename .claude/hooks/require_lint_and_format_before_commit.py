@@ -5,28 +5,20 @@ import shutil
 import subprocess
 import sys
 
+from git_commit import REPO, find_commit, staged_files
+
 payload = json.load(sys.stdin)
 command = payload.get("tool_input", {}).get("command", "")
-normalized = " ".join(command.strip().split())
+commit = find_commit(command)
 
-if not re.search(r"\bgit\s+commit\b", normalized):
+if not commit:
     sys.exit(0)
 
 if not shutil.which("npx"):
     # No Node/npx available on this machine — do not block the commit.
     sys.exit(0)
 
-try:
-    staged = subprocess.run(
-        ["git", "diff", "--cached", "--name-only"],
-        capture_output=True,
-        text=True,
-        timeout=5,
-    ).stdout.splitlines()
-except Exception:
-    sys.exit(0)
-
-staged = [f.strip() for f in staged if f.strip()]
+staged = staged_files(commit)
 lint_pattern = re.compile(r"\.(html?|js|jsx|ts|tsx)$", re.IGNORECASE)
 format_pattern = re.compile(r"\.(html?|css|js|jsx|ts|tsx|json|md)$", re.IGNORECASE)
 
@@ -45,6 +37,7 @@ if lint_targets:
                 "npx", "--yes", "-p", "eslint", "-p", "eslint-plugin-html",
                 "eslint", "--config", "eslint.config.js", *lint_targets,
             ],
+            cwd=REPO,
             capture_output=True,
             text=True,
             timeout=90,
@@ -58,6 +51,7 @@ if format_targets:
     try:
         prettier = subprocess.run(
             ["npx", "--yes", "prettier", "--check", *format_targets],
+            cwd=REPO,
             capture_output=True,
             text=True,
             timeout=60,

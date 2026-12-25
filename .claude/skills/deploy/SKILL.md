@@ -5,17 +5,17 @@ description: Use when the user asks to deploy, publish, redeploy, or ship the si
 
 # Skill: deploy
 
-This project deploys to GitHub Pages via a GitHub Actions workflow at `.github/workflows/deploy-pages.yml`. There is no build step — the repository root is uploaded as the Pages artifact, with `index.html` as the entry point.
+This project deploys to GitHub Pages via a GitHub Actions workflow at `.github/workflows/deploy-pages.yml`. There is no build step — only `index.html`, `favicon.svg`, and `.nojekyll` are uploaded as the Pages artifact. Add any new asset to the `cp` line in that workflow.
 
 ## Deployment triggers
 
 - Automatic: every push to `main`.
-- Manual: open the repository on GitHub, go to Actions, select "Deploy GitHub Pages", click "Run workflow". Use this to redeploy without a new commit (e.g. after a transient failure, or to re-publish the current `main` state).
+- Manual: open the repository on GitHub, go to Actions, select "Validate and Deploy GitHub Pages", click "Run workflow". Use this to redeploy without a new commit (e.g. after a transient failure, or to re-publish the current `main` state).
 
 ## Standard deploy flow
 
 1. Verify working tree is clean: `git status`.
-2. Stage and commit changes with a clear message: `git add -A && git commit -m "..."`.
+2. Stage and commit changes with a clear message: `git add -A`, then `git commit -m "..."` as a separate command so the commit hooks see the staged files.
 3. Push to `main`: `git push`. This repository intentionally uses fast direct pushes to `main` for small, personally owned changes.
 4. Confirm the workflow run succeeded (ask the user to check the Actions tab, or use `gh run list --workflow=deploy-pages.yml` / `gh run watch` if the GitHub CLI is authenticated).
 5. Report the live URL: `https://<owner>.github.io/<repo>/`.

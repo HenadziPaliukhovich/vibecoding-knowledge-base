@@ -6,7 +6,7 @@ A focused three-step guide for turning an idea into a deployed product with Clau
 
 1. Create a project folder and start Claude Code.
 2. Copy one prompt to create the project's `CLAUDE.md` working rules.
-3. Describe the idea; Claude selects a token-efficient FAST, STANDARD, or DEEP mode and operates as an agile team that refines, plans, implements, tests, reviews, commits, and deploys.
+3. Describe the idea; Claude operates as an agile team that refines, plans, implements, tests, reviews, commits, and deploys.
 
 ## Run locally
 
@@ -16,9 +16,16 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000`.
 
+## Test
+
+```bash
+python3 -m pip install pytest git-filter-repo
+python3 -m pytest
+```
+
 ## Deploy
 
-GitHub Pages deploys automatically after a push to `main`:
+GitHub Pages deploys automatically after a push to `main`; pull requests run the same checks without deploying:
 
 `https://henadzipaliukhovich.github.io/vibecoding-knowledge-base/`
 
@@ -26,4 +33,23 @@ GitHub Pages deploys automatically after a push to `main`:
 
 - `index.html` — the complete site
 - `CLAUDE.md` — project rules for Claude
-- `.claude/settings.json` — deterministic hooks configuration
+- `.claude/settings.json` — hooks configuration
+- `.claude/hooks/` — Claude Code hooks (see below)
+- `.claude/skills/` — code review, debugging, deploy, and git safety skills
+- `artifacts/` — reusable prompts, a code review checklist, a `CLAUDE.md` template, and a script that strips AI attribution from git history; not part of the deployed site
+- `tests/` — pytest suite for the hooks, the page, and the history script
+
+## Hooks
+
+They check commands run by Claude Code, not commits made from a plain terminal.
+
+- `prevent_dangerous_bash.py` — blocks `rm -rf` in any flag order
+- `require_tests_before_commit.py` — blocks a commit that stages code or HTML without a test file
+- `require_lint_and_format_before_commit.py` — blocks a commit when ESLint or Prettier fails on staged files
+- `post_edit_notice.py` — reminds to run checks after an edit
+
+For an HTML copy edit with no logic change:
+
+```bash
+CONTENT_ONLY=1 git commit -m "Fix typo in step 2"
+```

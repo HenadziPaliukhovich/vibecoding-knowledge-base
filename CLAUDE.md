@@ -8,12 +8,14 @@ Static GitHub Pages site for Vibe Coding Bootcamp notes.
 
 ## Architecture
 
-Everything lives in one file: `index.html` contains the markup, an inline `<style>` block, and an inline `<script>` block — there is no separate CSS/JS file and no bundler. `.claude/hooks/*.py` are Git pre-commit checks wired through `.claude/settings.json`; they call `npx` (ESLint/Prettier) and `git diff --cached`, so they need Node and a network connection to run. `artifacts/` holds reusable prompts and templates that are not part of the deployed site.
+Everything lives in one file: `index.html` contains the markup, an inline `<style>` block, and an inline `<script>` block — there is no separate CSS/JS file and no bundler. `.claude/hooks/*.py` are Claude Code hooks wired through `.claude/settings.json`: they inspect commands Claude Code is about to run, so commits made from a plain terminal are not checked. The lint hook calls `npx` (ESLint/Prettier), so it needs Node and a network connection. `tests/` holds the pytest suite for the hooks, the page, and the history script; run it with `python3 -m pytest`. `artifacts/` holds reusable prompts and templates. Only `index.html`, `favicon.svg`, and `.nojekyll` are deployed; add any new asset to the `cp` line in `.github/workflows/deploy-pages.yml`.
 
 ## Known gotchas
 
 - Editing CSS custom-property names (e.g. `--color-bg` -> `--bg`) breaks anything that still references the old name; grep the whole file before renaming a design token.
-- The pre-commit hooks (`require_tests_before_commit.py`, `require_lint_and_format_before_commit.py`) shell out to `npx`, which needs network access — they silently no-op (do not block) if `npx`/network is unavailable, so a green commit does not guarantee lint/tests actually ran.
+- `require_lint_and_format_before_commit.py` does not block if `npx` is missing or times out, so a green commit does not guarantee lint ran. If `npx` starts but cannot download the tools, the commit is blocked.
+- `require_tests_before_commit.py` only checks that a test file is staged; it does not run the tests. For a logic-free HTML copy edit, commit with `CONTENT_ONLY=1 git commit ...`.
+- The commit hooks read the index before the command runs, so `git add ... && git commit` and `git commit -a` bypass them. Stage first, then commit in a separate command.
 - `git push` and any `npx`-based check will hang or fail in network-restricted sandboxes; run them from a terminal with real internet access.
 
 ## Technical constraints
@@ -71,8 +73,8 @@ For a single-file copy/content edit, a style tweak, or an isolated one-line fix 
 
 ### Agile controls
 
-- Keep one active sprint goal and place unrelated ideas in `BACKLOG.md`.
-- Maintain `PROGRESS.md` for long sessions with the sprint goal, completed work, next task, blockers, decisions, and verification status.
+- Keep one active sprint goal and place unrelated ideas in `BACKLOG.md` (create it when first needed).
+- For long sessions, create and maintain `PROGRESS.md` with the sprint goal, completed work, next task, blockers, decisions, and verification status.
 - Use short role-labeled outputs; do not produce fictional meetings, dialogue, estimates, or role-play ceremony.
 - Role passes never override approval gates, repository rules, security controls, or the Definition of Done.
 - If a check fails twice for the same reason, stop that workstream, record the blocker, and ask the Product Owner for a decision.
@@ -96,13 +98,13 @@ IMPORTANT: full rules in `.claude/rules/code-style.md` — read it before writin
 - Testing is mandatory, not optional: every new or changed function, component, and user-facing flow must have at least one corresponding test covering the happy path, one failure/edge case, and one boundary condition. Skipping tests is only allowed for pure copy/content changes with zero logic.
 - Never mark a feature done on "it works" from a single manual run. "Works" means it has tests that prove it, and those tests still pass after refactoring.
 - Prefer checkable instructions: ask Claude to verify with tests, builds, screenshots, or explicit acceptance checks.
-- Not currently applicable (this repo has no Python code), kept for when/if a Python tool or script is added: create and activate a local `.venv` before installing dependencies, keep `.venv/` and Python cache files in `.gitignore`, and run `ruff check`/`mypy` before committing.
+- The only Python here is the hooks (standard library only) and their pytest suite. If a Python tool with dependencies is added: create and activate a local `.venv` before installing dependencies, keep `.venv/` and Python cache files in `.gitignore`, and run `ruff check`/`mypy` before committing.
 - Treat `input/` directories as read-only (reference data and test fixtures). Always write generated files to `output/` directories.
 - Deployment must be reproducible, never a prose checklist: if the project gains a runtime/backend, define it in a `Dockerfile`/`docker-compose.yml` (or a pinned lockfile, e.g. exact versions in `requirements.txt`/`package-lock.json`) so "how does this run" has one command, not a list of manual install steps a human can get wrong. "Install Node 18, npm install, then..." is not an acceptable deployment description.
 - For this static site specifically, verify deployment against the live GitHub Pages URL after push, not only the local `python3 -m http.server` run — local success does not prove the deployed environment matches.
 - Documentation must lead with copy-pasteable working examples, not prose or diagrams. When adding or updating a README/guide, include at least one runnable example a user can copy, paste, and see work immediately; do not pad it with long architecture explanations the reader has to scan through first. Prefer a short README with 2–3 working examples over a long one that explains everything.
 - Keep root CLAUDE.md short; move rare or deep instructions into scoped files or skills.
-- Use hooks for mandatory enforcement and CLAUDE.md for advisory guidance: `.claude/hooks/require_tests_before_commit.py` blocks commits missing tests, `.claude/hooks/require_lint_and_format_before_commit.py` blocks commits failing ESLint/Prettier. Both need Node/`npx` and network access (see Known gotchas).
+- Use hooks for mandatory enforcement and CLAUDE.md for advisory guidance: `.claude/hooks/require_tests_before_commit.py` blocks commits missing tests, `.claude/hooks/require_lint_and_format_before_commit.py` blocks commits failing ESLint/Prettier and needs Node/`npx` and network access (see Known gotchas).
 - When forbidding an action, provide the preferred safe alternative.
 
 ## Definition of done
