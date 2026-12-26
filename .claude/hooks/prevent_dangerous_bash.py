@@ -4,7 +4,7 @@ import re
 import sys
 
 payload = json.load(sys.stdin)
-command = payload.get("tool_input", {}).get("command", "")
+command = payload.get("tool_input", {}).get("command", "").replace("\\\n", " ")
 
 for arguments in re.findall(r"(?<![\w-])rm\s+([^;&|\n]*)", command):
     short_flags = "".join(re.findall(r"(?<!\S)-([a-zA-Z]+)", arguments)).lower()

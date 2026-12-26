@@ -46,7 +46,8 @@ def stub_npx(tmp_path, exit_code):
     return f"{stub.parent}{os.pathsep}{os.environ['PATH']}"
 
 
-def test_configured_hooks_exist():
+@pytest.mark.parametrize("folder", [".", "tests"])
+def test_configured_hooks_run_from_any_folder(folder):
     settings = json.loads((ROOT / ".claude" / "settings.json").read_text())
     commands = [
         hook["command"]
@@ -56,7 +57,30 @@ def test_configured_hooks_exist():
     ]
     assert commands
     for command in commands:
-        assert (ROOT / command.split()[-1]).is_file()
+        result = subprocess.run(
+            command,
+            shell=True,
+            input=json.dumps({"tool_input": {"command": "ls"}}),
+            cwd=ROOT / folder,
+            env={**os.environ, "CLAUDE_PROJECT_DIR": str(ROOT)},
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode == 0, result.stderr
+
+
+def test_edit_notice_names_the_file(repo):
+    result = subprocess.run(
+        [sys.executable, ".claude/hooks/post_edit_notice.py"],
+        input=json.dumps({"tool_name": "Write", "tool_input": {"file_path": "/a/index.html"}}),
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    output = json.loads(result.stdout)["hookSpecificOutput"]
+    assert output["hookEventName"] == "PostToolUse"
+    assert "/a/index.html" in output["additionalContext"]
 
 
 def test_commit_passes_every_configured_hook(repo):
@@ -77,6 +101,7 @@ def test_commit_passes_every_configured_hook(repo):
         "rm build -r --force",
         "rm --recursive --force build",
         "cd /tmp && sudo rm -f -r build",
+        "rm -r \\\n  -f build",
     ],
 )
 def test_recursive_force_delete_is_blocked(repo, command):

@@ -5,7 +5,7 @@ description: Use when the user asks to deploy, publish, redeploy, or ship the si
 
 # Skill: deploy
 
-This project deploys to GitHub Pages via a GitHub Actions workflow at `.github/workflows/deploy-pages.yml`. There is no build step — only `index.html`, `favicon.svg`, and `.nojekyll` are uploaded as the Pages artifact. Add any new asset to the `cp` line in that workflow.
+This project deploys to GitHub Pages via a GitHub Actions workflow at `.github/workflows/deploy-pages.yml`. There is no build step — only the files in the `cp` line of that workflow are uploaded as the Pages artifact. Add any new asset there.
 
 ## Deployment triggers
 
