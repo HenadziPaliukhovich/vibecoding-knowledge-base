@@ -18,6 +18,9 @@ def server():
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             self.server.requests += 1
+            if self.path == "/garbage":
+                self.wfile.write(b"not http\r\n")
+                return
             status = int(self.path[1:])
             if status == 503 and self.server.requests > 1:
                 status = 200
@@ -45,6 +48,21 @@ def test_answers(server, status, expected):
 
 def test_site_that_does_not_answer_is_broken():
     assert check_links.check("http://127.0.0.1:1/", attempts=1)[0] == "broken"
+
+
+def test_answer_that_is_not_http_is_broken(server):
+    url = f"http://127.0.0.1:{server.server_port}/garbage"
+    assert check_links.check(url, attempts=1)[0] == "broken"
+
+
+def test_addresses_inside_commands_are_checked():
+    source = "<code>curl -fsSL https://a.example/i.sh | bash\nirm https://a.example/i.ps1 | iex</code>"
+    assert check_links.external_links(source) == [
+        "https://a.example/i.sh",
+        "https://a.example/i.ps1",
+    ]
+    page = check_links.external_links((ROOT / "index.html").read_text(encoding="utf-8"))
+    assert {"https://claude.ai/install.sh", "https://claude.ai/install.ps1"} <= set(page)
 
 
 def test_every_external_link_is_found_once():
