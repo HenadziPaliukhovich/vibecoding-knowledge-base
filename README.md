@@ -25,6 +25,12 @@ python3 -m pytest
 
 `tests/test_behavior.py` runs the page in headless Chrome or Chromium and is skipped when neither is installed.
 
+## Check external links
+
+```bash
+python3 .github/scripts/check_links.py index.html
+```
+
 ## Deploy
 
 GitHub Pages deploys automatically after a push to `main`; pull requests run the same checks without deploying:
@@ -34,7 +40,9 @@ GitHub Pages deploys automatically after a push to `main`; pull requests run the
 ## Files
 
 - `index.html` — the complete site
-- `vendor/` — highlight.js 11.11.1 (BSD-3-Clause) for the code blocks; the site works without it and without the web fonts
+- `404.html`, `sitemap.xml`, `og-image.png`, `favicon.svg`, `apple-touch-icon.png` — error page, search, link preview, and icons
+- `vendor/` — highlight.js 11.11.1 (BSD-3-Clause) and the fonts Fraunces and DM Sans (OFL-1.1); nothing is loaded from other sites
+- `.github/scripts/check_links.py` — opens every external link; runs every Monday in GitHub Actions
 - `CLAUDE.md` — project rules for Claude
 - `.claude/settings.json` — hooks configuration
 - `.claude/hooks/` — Claude Code hooks (see below)

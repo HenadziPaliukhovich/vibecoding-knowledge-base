@@ -1,5 +1,8 @@
+import base64
+import hashlib
 import re
 import subprocess
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -9,7 +12,7 @@ ROOT = Path(__file__).parents[1]
 SOURCE = (ROOT / "index.html").read_text(encoding="utf-8")
 WORKFLOW = (ROOT / ".github" / "workflows" / "deploy-pages.yml").read_text(encoding="utf-8")
 
-VOID = {"br", "circle", "img", "input", "link", "meta", "path"}
+VOID = {"base", "br", "circle", "img", "input", "link", "meta", "path"}
 
 
 class Page(HTMLParser):
@@ -110,16 +113,74 @@ def test_collected_site_has_every_local_asset(tmp_path):
             assert (tmp_path / ref).is_file()
 
 
-def test_only_the_fonts_are_external_and_they_do_not_block_the_page():
-    assert [a["src"] for a in attributes("script") if "https:" in a.get("src", "")] == []
-    sheets = [
-        attrs
-        for attrs in attributes("link")
-        if attrs["rel"] == "stylesheet" and "https:" in attrs["href"]
+def loaded_urls(source):
+    """Addresses the browser requests on its own, unlike links and metadata."""
+    urls = re.findall(r"url\(([^)]+)\)", source)
+    for tag, attrs in parse(source).elements:
+        if tag in {"script", "img", "source", "iframe"} and "src" in attrs:
+            urls.append(attrs["src"])
+        if tag == "link" and attrs["rel"] != "canonical":
+            urls.append(attrs["href"])
+    return urls
+
+
+@pytest.mark.parametrize("page", ["index.html", "404.html"])
+def test_nothing_is_loaded_from_other_sites(page, tmp_path):
+    urls = loaded_urls((ROOT / page).read_text(encoding="utf-8"))
+    assert any(url.endswith(".woff2") for url in urls)
+    command = re.search(r"cp .+ _site/", WORKFLOW)[0].replace("_site/", str(tmp_path))
+    subprocess.run(command, shell=True, cwd=ROOT, check=True)
+    for url in urls:
+        assert url.startswith("./")
+        assert (tmp_path / url).is_file()
+
+
+def test_external_resource_is_detected():
+    source = '<link rel="icon" href="https://a.example/i.svg"><style>a{src:url(//b.example/f)}</style>'
+    assert loaded_urls(source) == ["//b.example/f", "https://a.example/i.svg"]
+
+
+@pytest.mark.parametrize("page", ["index.html", "404.html"])
+def test_security_policy_allows_exactly_the_inline_scripts(page):
+    source = (ROOT / page).read_text(encoding="utf-8")
+    policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', source)[1]
+    scripts = re.findall(r"<script>(.*?)</script>", source, re.S)
+    hashes = [
+        "sha256-" + base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+        for script in scripts
     ]
-    assert len(sheets) == 1
-    assert sheets[0]["media"] == "print"
-    assert sheets[0]["onload"] == "this.media='all'"
+    assert hashes
+    # After editing an inline script put the new hash into the policy.
+    assert re.findall(r"'(sha256-[^']+)'", policy) == hashes
+    assert "default-src 'none'" in policy
+    assert "unsafe-inline" not in policy.split("script-src")[1].split(";")[0]
+    assert not re.search(r"<[^>]+\son\w+=", re.sub(r"<script>.*?</script>", "", source, flags=re.S))
+
+
+def test_search_and_social_metadata():
+    meta = {a.get("property") or a.get("name"): a.get("content") for a in attributes("meta")}
+    canonical = [a["href"] for a in attributes("link") if a["rel"] == "canonical"]
+    site = "https://henadzipaliukhovich.github.io/vibecoding-knowledge-base/"
+    assert canonical == [meta["og:url"]] == [site]
+    assert 50 <= len(meta["description"]) <= 160
+    assert meta["twitter:card"] == "summary_large_image"
+    image = ROOT / meta["og:image"].removeprefix(site)
+    header = image.read_bytes()[:24]
+    size = [int.from_bytes(header[start : start + 4], "big") for start in (16, 20)]
+    assert size == [1200, 630] == [int(meta["og:image:width"]), int(meta["og:image:height"])]
+    published = re.search(r"cp (.+) _site/", WORKFLOW)[1].split()
+    assert {image.name, "sitemap.xml", "404.html"} <= set(published)
+    locations = [e.text for e in ET.parse(ROOT / "sitemap.xml").getroot().iter() if "loc" in e.tag]
+    assert locations == [site]
+
+
+def test_not_found_page_works_at_any_address():
+    source = (ROOT / "404.html").read_text(encoding="utf-8")
+    page = parse(source)
+    assert page.mismatched == page.open == []
+    assert ("base", {"href": "/vibecoding-knowledge-base/"}) in page.elements
+    assert ("a", {"href": "./"}) in page.elements
+    assert ("meta", {"name": "robots", "content": "noindex"}) in page.elements
 
 
 def test_external_links_open_safely():

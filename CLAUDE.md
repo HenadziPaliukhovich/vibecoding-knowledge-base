@@ -4,11 +4,11 @@
 
 Static GitHub Pages site for Vibe Coding Bootcamp notes.
 
-- `/index.html` is the only user-facing page: a single linear 3-step flow (start a project -> create CLAUDE.md by prompt or download -> fill in the idea prompt and let Claude plan, implement, verify, commit, and deploy) with persistent progress and idea fields. Keep it focused and free of optional navigation, duplicate reference material, and alternate workflows.
+- `/index.html` is the only user-facing page (besides `404.html`): a single linear 3-step flow (start a project -> create CLAUDE.md by prompt or download -> fill in the idea prompt and let Claude plan, implement, verify, commit, and deploy) with persistent progress and idea fields. Keep it focused and free of optional navigation, duplicate reference material, and alternate workflows.
 
 ## Architecture
 
-Everything lives in one file: `index.html` contains the markup, an inline `<style>` block, and an inline `<script>` block — there is no separate CSS/JS file of our own and no bundler. `.claude/hooks/*.py` are Claude Code hooks wired through `.claude/settings.json`: they inspect commands Claude Code is about to run, so commits made from a plain terminal are not checked. The lint hook calls `npx` (ESLint/Prettier), so it needs Node and a network connection. `tests/` holds the pytest suite for the hooks, the page, and the history script; run it with `python3 -m pytest`. `tests/test_behavior.py` drives the page in headless Chrome and is skipped locally if no browser is on `PATH`; in CI a missing browser fails the run. `artifacts/` holds reusable prompts and templates. `vendor/` holds an unmodified copy of highlight.js 11.11.1 from the npm package `@highlightjs/cdn-assets`. Only `index.html`, `favicon.svg`, `.nojekyll`, and `vendor/` are deployed; add any new asset to the `cp` line in `.github/workflows/deploy-pages.yml`.
+Everything lives in one file: `index.html` contains the markup, an inline `<style>` block, and an inline `<script>` block — there is no separate CSS/JS file of our own and no bundler. `.claude/hooks/*.py` are Claude Code hooks wired through `.claude/settings.json`: they inspect commands Claude Code is about to run, so commits made from a plain terminal are not checked. The lint hook calls `npx` (ESLint/Prettier), so it needs Node and a network connection. `tests/` holds the pytest suite for the hooks, the page, and the history script; run it with `python3 -m pytest`. `tests/test_behavior.py` drives the page in headless Chrome and is skipped locally if no browser is on `PATH`; in CI a missing browser fails the run. `artifacts/` holds reusable prompts and templates. `vendor/` holds an unmodified copy of highlight.js 11.11.1 from the npm package `@highlightjs/cdn-assets` and, in `vendor/fonts/`, unmodified Fraunces and DM Sans from `@fontsource-variable` 6.0.0. Only the files in the `cp` line of `.github/workflows/deploy-pages.yml` are deployed; add any new asset there. The page loads nothing from other sites.
 
 ## Known gotchas
 
@@ -18,6 +18,9 @@ Everything lives in one file: `index.html` contains the markup, an inline `<styl
 - The commit hooks read the index before the command runs, so `git add ... && git commit` and `git commit -a` bypass them. Stage first, then commit in a separate command.
 - `git push` and any `npx`-based check will hang or fail in network-restricted sandboxes; run them from a terminal with real internet access.
 - The `CLAUDE.md` download is built from the step 2 prompt by `rulesFile()`, which matches the setup sentences by their opening words. Update it when rewording those sentences.
+
+- The security policy in `index.html` and `404.html` lists a hash of every inline script. After editing a script, `tests/test_site.py` fails and prints the new hash; put it into the `Content-Security-Policy` tag, otherwise the browser does not run the script.
+- `404.html` has a fixed `<base>`; change it, the canonical address, `og:url`, `og:image`, and `sitemap.xml` together if the site moves.
 
 ## Technical constraints
 

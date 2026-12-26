@@ -3,22 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vibe Coding Flow — from idea to deploy</title>
-<meta name="description" content="One linear checklist: how to vibe-code a project with Claude Code from idea to a deployed result, without extra theory.">
-<meta property="og:title" content="Vibe Coding Flow — from idea to deploy">
-<meta property="og:description" content="A practical 3-step guide for shipping with Claude Code.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1uXJfywIcaeNR6sMLdIQ6TpSFfTlr/M/ifCIWf545Uc=' 'sha256-PCvsDfSBclKf6Gad9p4h0LOl8bCbImBcJ8zZFVSceb0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Vibe Coding Flow — your first project with Claude Code</title>
+<meta name="description" content="A free 3-step guide for beginners: install Claude Code, set the working rules, and turn your idea into a live project. Copy-paste commands and prompts.">
+<link rel="canonical" href="https://henadzipaliukhovich.github.io/vibecoding-knowledge-base/">
+<meta property="og:title" content="Vibe Coding Flow — your first project with Claude Code">
+<meta property="og:description" content="A free 3-step guide from an empty folder to a live project, with commands and prompts to copy.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://henadzipaliukhovich.github.io/vibecoding-knowledge-base/">
+<meta property="og:image" content="https://henadzipaliukhovich.github.io/vibecoding-knowledge-base/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vibe Coding Flow: three steps from an idea to a live project with Claude Code">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f0e6">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <script>(function(){try{const t=localStorage.getItem('vibe_flow_theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}})();</script>
-<link rel="preconnect" href="https://api.fontshare.com">
-<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&f[]=zodiak@400,500,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="./vendor/highlight-github-dark.min.css">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="preload" href="./vendor/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./vendor/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Art direction: Claude as a boutique product studio -> warm, editorial, precise.
    Palette: paper cream + ink with restrained clay accent.
-   Typography: Zodiak display + Satoshi body for literary warmth and technical clarity.
+   Typography: Fraunces display + DM Sans body for literary warmth and technical clarity.
    Density: spacious hero, compact execution cards. */
+@font-face{font-family:'Fraunces';src:url(./vendor/fonts/fraunces-latin-opsz-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'DM Sans';src:url(./vendor/fonts/dm-sans-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
 :root{
   --text-xs:clamp(.75rem,.71rem + .16vw,.82rem);
   --text-sm:clamp(.875rem,.83rem + .2vw,.98rem);
@@ -31,8 +41,8 @@
   --space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;--space-12:3rem;--space-16:4rem;
   --space-20:5rem;--space-24:6rem;--space-28:7rem;--space-32:8rem;
   --radius-sm:.35rem;--radius-md:.6rem;--radius-lg:.9rem;--radius-xl:1.35rem;--radius-full:9999px;
-  --font-display:'Zodiak','Georgia',serif;
-  --font-body:'Satoshi','Helvetica Neue',sans-serif;
+  --font-display:'Fraunces','Georgia',serif;
+  --font-body:'DM Sans','Helvetica Neue',sans-serif;
   --font-mono:'SFMono-Regular','Cascadia Code','Roboto Mono',monospace;
   --ease:220ms cubic-bezier(.16,1,.3,1);
   --ease-slow:650ms cubic-bezier(.16,1,.3,1);
@@ -64,7 +74,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:9rem;-webkit-text-size-adjust:none;overflow-x:hidden}
 body{min-height:100dvh;overflow-x:hidden;font-family:var(--font-body);font-size:var(--text-base);line-height:1.62;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 img,svg{display:block;max-width:100%;height:auto}
-h1,h2,h3{font-family:var(--font-display);font-weight:500;line-height:.98;text-wrap:balance;letter-spacing:-.035em}
+h1,h2,h3{font-family:var(--font-display);font-weight:500;line-height:.98;text-wrap:balance;letter-spacing:-.02em}
 p,li{max-width:68ch;text-wrap:pretty}
 a{color:inherit}button{font:inherit;color:inherit}
 button,a,input,select,textarea{transition:color var(--ease),background var(--ease),border-color var(--ease),box-shadow var(--ease),transform var(--ease)}
@@ -157,15 +167,27 @@ pre{position:relative;z-index:1;max-height:31rem;overflow:auto;padding:var(--spa
 @media(max-width:640px){.download-btn{right:var(--space-3);top:3.25rem}#rules-prompt{padding-top:5.25rem}.wrap{width:min(calc(100% - 1.25rem),var(--content))}.brand-kicker{display:none}.nav-row{min-height:4rem}.progress-shell{top:4rem}.progress-inner{grid-template-columns:auto 1fr;gap:var(--space-3)}#progress-pct{display:none}.hero{padding-top:var(--space-16)}.hero h1{font-size:clamp(3rem,16vw,4.6rem)}.lead{font-size:var(--text-base)}.hero-proof{gap:var(--space-4)}.proof-item strong{font-size:var(--text-lg)}.team-stage{min-height:29rem;margin-inline:-.2rem}.team-card{width:96%;transform:none;animation:none}.team-stage::before,.team-tab{display:none}.team-card::before{left:1rem}.team-bar,.team-body{padding-left:var(--space-8)}.pipe-row{grid-template-columns:1rem 5rem 1fr}.pipe-state{display:none}.flow{padding-top:var(--space-20)}.flow-header{grid-template-columns:1fr;align-items:start}.flow-header h2{font-size:clamp(2.35rem,12vw,3.6rem)}.timeline::before{left:1.1rem}.step{grid-template-columns:2.25rem minmax(0,1fr);gap:var(--space-3)}.step-marker{width:2.25rem;height:2.25rem}.step-card{padding:var(--space-5)}.step-card::after{font-size:5rem}.step-top{display:grid}.step-tag{width:max-content}.completion{margin-left:calc(2.25rem + var(--space-3));padding:var(--space-6)}.footer-row{align-items:flex-start;flex-direction:column}}
 @media(max-width:390px){.hero-proof{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2)}.proof-item strong{font-size:1.25rem}.proof-item span{font-size:.7rem}.team-body h2{font-size:1.45rem}.pipe-roles{font-size:.68rem}.step{gap:var(--space-2)}.step-card{padding:var(--space-4)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media print{
+  :root,[data-theme="dark"]{--bg:#fff;--surface:#fff;--surface-2:#fff;--ink:#000;--ink-2:#222;--ink-3:#444;--accent:#8f3c28;--line:#bbb;--line-strong:#888;--code-text:#000}
+  .skip-link,.site-header,.progress-shell,.hero-cta,.hero-proof,.team-stage,.role-rail,.reset-link,.copy-btn,.next-badge,.completion,.timeline::before,.step-card::after,pre::before{display:none!important}
+  .hero,.flow{padding:1rem 0}.hero-grid{display:block}.hero h1,.flow-header h2{max-width:none;font-size:2rem}.timeline,.step{margin-top:1rem;padding-bottom:0}
+  .step-card,.step.active .step-card{overflow:visible;padding:0 0 1rem;border:0;box-shadow:none;transform:none}
+  [data-reveal].reveal-pending{transform:none;filter:none}
+  pre,#rules-prompt,.setup pre{max-height:none;padding:.6rem;border:1px solid #888;background:#fff!important}pre code,pre code *{color:#000!important}
+  .setup::details-content{content-visibility:visible;block-size:auto}
+  .step-top,.code-label,h2,h3{break-after:avoid}.site-footer{background:none;color:#000}.footer-row p{color:#000}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-weight:400;overflow-wrap:anywhere}
+}
 </style>
+<noscript><style>.copy-btn,#theme-toggle,.reset-link,.progress-shell,.idea-fields{display:none!important}</style></noscript>
 </head>
 <body>
 <a class="skip-link" href="#flow-view">Skip to content</a>
 
 <header class="site-header">
   <div class="wrap nav-row">
-    <a class="brand" href="#top" aria-label="Vibe Coding Flow — home">
+    <a class="brand" href="#top">
       <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2.5 19.1 12l9.4 4-9.4 4L16 29.5 12.9 20l-9.4-4 9.4-4L16 2.5Z" stroke="currentColor" stroke-width="1.8"/><path d="m16 9 1.5 4.7L22 16l-4.5 2.3L16 23l-1.5-4.7L10 16l4.5-2.3L16 9Z" fill="currentColor"/></svg>
       <span>Vibe Coding <span class="brand-kicker">/ Field Guide</span></span>
     </a>
@@ -178,7 +200,9 @@ pre{position:relative;z-index:1;max-height:31rem;overflow:auto;padding:var(--spa
   </div>
 </header>
 
-<div class="progress-shell">
+<p class="visually-hidden" id="announce" aria-live="polite"></p>
+
+<div class="progress-shell" role="region" aria-label="Progress">
   <div class="progress-inner">
     <span class="progress-label"><b id="progress-count">0</b>/3 steps</span>
     <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
@@ -226,7 +250,7 @@ pre{position:relative;z-index:1;max-height:31rem;overflow:auto;padding:var(--spa
 </section>
 
 <section class="role-rail" aria-label="Claude agile team roles">
-  <div class="role-track">
+  <div class="role-track" tabindex="0">
     <span>Product strategy</span><span>UX direction</span><span>Architecture</span><span>Engineering</span><span>QA &amp; security</span><span>Release</span>
   </div>
 </section>
@@ -249,9 +273,9 @@ pre{position:relative;z-index:1;max-height:31rem;overflow:auto;padding:var(--spa
             <summary>First time? Install the tools</summary>
             <ol>
               <li>Get a paid Claude plan (Pro or higher) or a Claude Console account. The free plan does not include Claude Code.</li>
-              <li>Open a terminal and install Claude Code. If a terminal is new to you, follow the <a href="https://code.claude.com/docs/en/terminal-guide" target="_blank" rel="noopener noreferrer">terminal guide</a>.
+              <li>Open a terminal and install Claude Code. If a terminal is new to you, follow the <a href="https://code.claude.com/docs/en/terminal-guide" target="_blank" rel="noopener noreferrer">terminal guide</a>. The download shows no progress: wait until it says that Claude Code is installed.
                 <span class="code-label">macOS, Linux, WSL</span><pre><button class="copy-btn">Copy</button><code class="language-bash">curl -fsSL https://claude.ai/install.sh | bash</code></pre>
-                <span class="code-label">Windows PowerShell</span><pre><button class="copy-btn">Copy</button><code class="language-plaintext">irm https://claude.ai/install.ps1 | iex</code></pre></li>
+                <span class="code-label">Windows PowerShell (the line starts with PS)</span><pre><button class="copy-btn">Copy</button><code class="language-plaintext">irm https://claude.ai/install.ps1 | iex</code></pre></li>
               <li>Install <a href="https://git-scm.com/downloads" target="_blank" rel="noopener noreferrer">Git</a> and <a href="https://cli.github.com" target="_blank" rel="noopener noreferrer">GitHub CLI</a>, and create a free <a href="https://github.com/signup" target="_blank" rel="noopener noreferrer">GitHub account</a>. Claude saves your work with Git and publishes it through GitHub.</li>
               <li>Open a new terminal window, set the name and email for your commits, and sign in to GitHub. Commits in a public repository show this email.
                 <span class="code-label">Terminal</span><pre><button class="copy-btn">Copy</button><code class="language-bash">git config --global user.name "Your Name"
@@ -379,7 +403,8 @@ After I reply "It works", publish it and give me the live link or the install co
   </div>
 </footer>
 
-<script src="./vendor/highlight.min.js"></script>
+<link rel="stylesheet" href="./vendor/highlight-github-dark.min.css">
+<script src="./vendor/highlight.min.js" defer></script>
 <script>
 (function(){
   const root=document.documentElement;
@@ -393,9 +418,11 @@ After I reply "It works", publish it and give me the live link or the install co
   const ideaPrompt=document.querySelector('#idea-prompt code');
   const ideaTemplate=ideaPrompt.textContent;
 
-  function safeGet(key){try{return localStorage.getItem(key)}catch(e){return null}}
-  function safeSet(key,value){try{localStorage.setItem(key,value)}catch(e){}}
-  function safeRemove(key){try{localStorage.removeItem(key)}catch(e){}}
+  const memory={};
+  function safeGet(key){try{return localStorage.getItem(key)}catch(e){return memory[key]||null}}
+  function safeSet(key,value){memory[key]=value;try{localStorage.setItem(key,value)}catch(e){}}
+  function safeRemove(key){delete memory[key];try{localStorage.removeItem(key)}catch(e){}}
+  function announce(text){document.getElementById('announce').textContent=text}
   function loadJson(key){try{return JSON.parse(safeGet(key))||{}}catch(e){return {}}}
   function loadProgress(){return loadJson(progressKey)}
   function saveProgress(value){safeSet(progressKey,JSON.stringify(value))}
@@ -426,7 +453,9 @@ After I reply "It works", publish it and give me the live link or the install co
       const progress=loadProgress();
       progress[input.dataset.stepCheckbox]=input.checked;
       saveProgress(progress);
+      forgetReset();
       draw();
+      announce(document.getElementById('progress-count').textContent+' of '+total+' steps done');
     });
   });
 
@@ -446,13 +475,29 @@ After I reply "It works", publish it and give me the live link or the install co
       const values={};
       ideaFields.forEach(function(item){values[item.dataset.idea]=item.value});
       safeSet(ideaKey,JSON.stringify(values));
+      forgetReset();
       drawIdea();
     });
   });
   fillIdea();
 
   const reset=document.getElementById('reset-progress');
-  if(reset) reset.addEventListener('click',function(){safeRemove(progressKey);safeRemove(ideaKey);draw();fillIdea()});
+  const resetLabel=reset.textContent;
+  let cleared=null;
+  function forgetReset(){cleared=null;reset.textContent=resetLabel}
+  reset.addEventListener('click',function(){
+    if(cleared){
+      [progressKey,ideaKey].forEach(function(key){if(cleared[key])safeSet(key,cleared[key])});
+      forgetReset();
+      announce('Progress and idea restored');
+    }else{
+      const saved={};
+      [progressKey,ideaKey].forEach(function(key){saved[key]=safeGet(key);safeRemove(key)});
+      if(saved[progressKey]||saved[ideaKey]){cleared=saved;reset.textContent='Undo reset'}
+      announce('Progress and idea cleared');
+    }
+    draw();fillIdea();
+  });
 
   function rulesFile(prompt){
     return '# Working rules\n\n'+prompt
@@ -472,10 +517,11 @@ After I reply "It works", publish it and give me the live link or the install co
   });
 
   document.querySelectorAll('.copy-btn:not(.download-btn)').forEach(function(button){
+    button.setAttribute('aria-label','Copy: '+button.parentElement.previousElementSibling.textContent);
     button.addEventListener('click',function(){
       const code=button.parentElement.querySelector('code');
       const text=code?code.textContent:'';
-      function done(label){button.textContent=label;setTimeout(function(){button.textContent='Copy'},1200)}
+      function done(label){button.textContent=label;announce(label);setTimeout(function(){button.textContent='Copy'},1200)}
       if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done('Copied')},function(){done('Copy failed')})}
       else{try{const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();done(ok?'Copied':'Copy failed')}catch(e){done('Copy failed')}}
     });
@@ -498,7 +544,7 @@ After I reply "It works", publish it and give me the live link or the install co
     revealItems.forEach(function(item){observer.observe(item)});
   }else{revealItems.forEach(function(item){item.classList.add('reveal-in')})}
   draw();
-  if(window.hljs)window.hljs.highlightAll();
+  document.addEventListener('DOMContentLoaded',function(){if(window.hljs)window.hljs.highlightAll()});
 })();
 </script>
 </body>

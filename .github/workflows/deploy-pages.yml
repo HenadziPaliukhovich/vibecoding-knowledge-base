@@ -111,7 +111,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir _site
-          cp --parents index.html favicon.svg .nojekyll vendor/highlight.min.js vendor/highlight-github-dark.min.css vendor/highlight-LICENSE.txt _site/
+          cp --parents index.html 404.html sitemap.xml favicon.svg apple-touch-icon.png og-image.png .nojekyll vendor/highlight.min.js vendor/highlight-github-dark.min.css vendor/highlight-LICENSE.txt vendor/fonts/fraunces-latin-opsz-normal.woff2 vendor/fonts/fraunces-LICENSE.txt vendor/fonts/dm-sans-latin-wght-normal.woff2 vendor/fonts/dm-sans-LICENSE.txt _site/
 
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
