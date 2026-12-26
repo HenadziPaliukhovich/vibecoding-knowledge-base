@@ -183,6 +183,12 @@ def test_not_found_page_works_at_any_address():
     assert ("meta", {"name": "robots", "content": "noindex"}) in page.elements
 
 
+def test_older_run_cannot_replace_a_newer_deployment():
+    # A limit on the deploy job alone lets a slow older run publish last.
+    top_level = WORKFLOW.split("\njobs:")[0]
+    assert "\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n" in top_level
+
+
 def test_external_links_open_safely():
     links = [attrs for attrs in attributes("a") if attrs["href"].startswith("http")]
     assert links
