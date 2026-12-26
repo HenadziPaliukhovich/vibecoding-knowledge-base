@@ -6,15 +6,15 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 .claude/hooks/prevent_dangerous_bash.py"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/prevent_dangerous_bash.py"
           },
           {
             "type": "command",
-            "command": "python3 .claude/hooks/require_tests_before_commit.py"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/require_tests_before_commit.py"
           },
           {
             "type": "command",
-            "command": "python3 .claude/hooks/require_lint_and_format_before_commit.py"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/require_lint_and_format_before_commit.py"
           }
         ]
       }
@@ -25,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 .claude/hooks/post_edit_notice.py"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/post_edit_notice.py"
           }
         ]
       }

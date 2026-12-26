@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1uXJfywIcaeNR6sMLdIQ6TpSFfTlr/M/ifCIWf545Uc=' 'sha256-PCvsDfSBclKf6Gad9p4h0LOl8bCbImBcJ8zZFVSceb0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1uXJfywIcaeNR6sMLdIQ6TpSFfTlr/M/ifCIWf545Uc=' 'sha256-iJMwe0ShkZCDUIu20oIaq1l10Gdc7YLwdiWqrZ4edyQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Vibe Coding Flow — your first project with Claude Code</title>
 <meta name="description" content="A free 3-step guide for beginners: install Claude Code, set the working rules, and turn your idea into a live project. Copy-paste commands and prompts.">
 <link rel="canonical" href="https://henadzipaliukhovich.github.io/vibecoding-knowledge-base/">
@@ -418,12 +418,13 @@ After I reply "It works", publish it and give me the live link or the install co
   const ideaPrompt=document.querySelector('#idea-prompt code');
   const ideaTemplate=ideaPrompt.textContent;
 
+  // Holds only the values that the browser refused to store.
   const memory={};
-  function safeGet(key){try{return localStorage.getItem(key)}catch(e){return memory[key]||null}}
-  function safeSet(key,value){memory[key]=value;try{localStorage.setItem(key,value)}catch(e){}}
+  function safeGet(key){if(key in memory)return memory[key];try{return localStorage.getItem(key)}catch(e){return null}}
+  function safeSet(key,value){try{localStorage.setItem(key,value);delete memory[key]}catch(e){memory[key]=value}}
   function safeRemove(key){delete memory[key];try{localStorage.removeItem(key)}catch(e){}}
   function announce(text){document.getElementById('announce').textContent=text}
-  function loadJson(key){try{return JSON.parse(safeGet(key))||{}}catch(e){return {}}}
+  function loadJson(key){try{const value=JSON.parse(safeGet(key));return value&&typeof value==='object'?value:{}}catch(e){return {}}}
   function loadProgress(){return loadJson(progressKey)}
   function saveProgress(value){safeSet(progressKey,JSON.stringify(value))}
   function currentStep(progress){return steps.find(function(step){return !progress[step.dataset.step]})||steps[steps.length-1]}
@@ -472,8 +473,8 @@ After I reply "It works", publish it and give me the live link or the install co
   }
   ideaFields.forEach(function(field){
     field.addEventListener('input',function(){
-      const values={};
-      ideaFields.forEach(function(item){values[item.dataset.idea]=item.value});
+      const values=loadJson(ideaKey);
+      values[field.dataset.idea]=field.value;
       safeSet(ideaKey,JSON.stringify(values));
       forgetReset();
       drawIdea();
@@ -497,6 +498,10 @@ After I reply "It works", publish it and give me the live link or the install co
       announce('Progress and idea cleared');
     }
     draw();fillIdea();
+  });
+  window.addEventListener('storage',function(event){
+    if(event.key&&event.key!==progressKey&&event.key!==ideaKey)return;
+    forgetReset();draw();fillIdea();
   });
 
   function rulesFile(prompt){

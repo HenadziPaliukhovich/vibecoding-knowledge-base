@@ -1,10 +1,12 @@
 """Open every external address of the site and fail if one is gone."""
 
+import re
 import sys
 import time
 import urllib.error
 import urllib.request
 from html.parser import HTMLParser
+from http.client import HTTPException
 from pathlib import Path
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (link check)"}
@@ -22,6 +24,11 @@ class Links(HTMLParser):
         value = attrs.get("content") if attrs.get("property") == "og:image" else attrs.get("href")
         if value and value.startswith(("http://", "https://")) and value not in self.found:
             self.found.append(value)
+
+    def handle_data(self, data):
+        for value in re.findall(r"https?://[^\s'\"<>|)]+", data):
+            if value not in self.found:
+                self.found.append(value)
 
 
 def external_links(source):
@@ -44,7 +51,7 @@ def check(url, attempts=3, pause=5):
             result = ("unclear" if error.code in UNCLEAR else "broken"), str(error.code)
             if error.code in UNCLEAR | {404, 410}:
                 return result
-        except OSError as error:
+        except (OSError, HTTPException) as error:
             result = "broken", str(error)
     return result
 

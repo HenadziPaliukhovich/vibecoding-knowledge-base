@@ -190,6 +190,51 @@ def test_unreadable_saved_values_are_ignored(run, saved):
     assert result == {"text": DEFAULT_PROMPT, "steps": "0"}
 
 
+@pytest.mark.parametrize("saved", ["7", "true", '"text"'])
+def test_progress_is_saved_over_an_unreadable_value(run, saved):
+    result = run(
+        "el('[data-step-checkbox]').click();"
+        "return {steps:el('#progress-count').textContent,saved:JSON.parse(localStorage.getItem('vibe_flow_progress'))['1']}",
+        before=f"localStorage.setItem('vibe_flow_progress',{json.dumps(saved)});",
+    )
+    assert result == {"steps": "1", "saved": True}
+
+
+def test_typing_keeps_what_another_tab_saved(run):
+    result = run(
+        FILL + "localStorage.setItem('vibe_flow_idea',JSON.stringify({idea:'From another tab'}));"
+        "fill('name','Recipe box');return JSON.parse(localStorage.getItem('vibe_flow_idea'))"
+    )
+    assert result == {"idea": "From another tab", "name": "Recipe box"}
+
+
+def test_page_shows_what_another_tab_saved(run):
+    result = run(
+        FILL + "fill('idea','Old');el('#reset-progress').click();"
+        "localStorage.setItem('vibe_flow_idea',JSON.stringify({idea:'From another tab'}));"
+        "localStorage.setItem('vibe_flow_progress','{\"1\":true}');"
+        "window.dispatchEvent(new StorageEvent('storage',{key:'vibe_flow_idea'}));"
+        "return {idea:el('[data-idea=idea]').value,prompt:prompt().includes('From another tab'),"
+        "steps:el('#progress-count').textContent,reset:el('#reset-progress').textContent}"
+    )
+    assert result == {
+        "idea": "From another tab",
+        "prompt": True,
+        "steps": "1",
+        "reset": "Reset progress and idea",
+    }
+
+
+def test_progress_works_when_storage_is_full(run):
+    result = run(
+        FILL + "el('[data-step-checkbox]').click();fill('idea','A bot');fill('name','Bo');"
+        "return {steps:el('#progress-count').textContent,prompt:prompt()}",
+        before="Storage.prototype.setItem=function(){throw new Error('full')};",
+    )
+    assert result["steps"] == "1"
+    assert result["prompt"].startswith("Project name: Bo\nHere is my idea: A bot")
+
+
 def test_prompt_works_without_storage(run):
     result = run(
         FILL + "fill('name','Recipe box');fill('type','API');const filled=prompt();"

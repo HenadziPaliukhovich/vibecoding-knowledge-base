@@ -19,6 +19,8 @@ Open `http://localhost:8000`.
 ## Test
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 python3 -m pip install pytest git-filter-repo
 python3 -m pytest
 ```
@@ -42,7 +44,7 @@ GitHub Pages deploys automatically after a push to `main`; pull requests run the
 - `index.html` — the complete site
 - `404.html`, `sitemap.xml`, `og-image.png`, `favicon.svg`, `apple-touch-icon.png` — error page, search, link preview, and icons
 - `vendor/` — highlight.js 11.11.1 (BSD-3-Clause) and the fonts Fraunces and DM Sans (OFL-1.1); nothing is loaded from other sites
-- `.github/scripts/check_links.py` — opens every external link; runs every Monday in GitHub Actions
+- `.github/scripts/check_links.py` — opens every external link and install address; runs every Monday in GitHub Actions
 - `CLAUDE.md` — project rules for Claude
 - `.claude/settings.json` — hooks configuration
 - `.claude/hooks/` — Claude Code hooks (see below)
