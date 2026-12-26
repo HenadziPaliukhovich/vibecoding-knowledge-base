@@ -4,9 +4,9 @@ A focused three-step guide for turning an idea into a deployed product with Clau
 
 ## The flow
 
-1. Create a project folder and start Claude Code.
+1. Create a project folder and start Claude Code. First-time users find the installation of Claude Code, Git, and GitHub CLI in the same step.
 2. Copy one prompt to create the project's `CLAUDE.md` working rules, or download the rules as a file.
-3. Fill in the project name, type, and idea (all optional) and copy the finished prompt; Claude operates as an agile team that refines, plans, implements, tests, reviews, commits, and deploys.
+3. Fill in the project name, type, and idea (all optional) and copy the finished prompt; Claude operates as an agile team that refines, plans, implements, tests, reviews, commits, and deploys. A second prompt runs, checks, and publishes the result.
 
 ## Run locally
 
@@ -34,6 +34,7 @@ GitHub Pages deploys automatically after a push to `main`; pull requests run the
 ## Files
 
 - `index.html` — the complete site
+- `vendor/` — highlight.js 11.11.1 (BSD-3-Clause) for the code blocks; the site works without it and without the web fonts
 - `CLAUDE.md` — project rules for Claude
 - `.claude/settings.json` — hooks configuration
 - `.claude/hooks/` — Claude Code hooks (see below)
