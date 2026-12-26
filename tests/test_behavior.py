@@ -4,6 +4,9 @@ import os
 import re
 import shutil
 import subprocess
+import threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
@@ -32,7 +35,8 @@ function el(selector){return document.querySelector(selector)}
 @pytest.fixture
 def run(tmp_path):
     def run_page(script, before=""):
-        page = re.sub(r'<script src="https:[^>]*></script>|<link [^>]*https:[^>]*>', "", SOURCE)
+        # The policy would block the test script; the last test loads the page as it is.
+        page = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', "", SOURCE)
         page = page.replace("<head>", f"<head><script>{SETUP}{before}</script>", 1)
         page = page.replace(
             "</body>",
@@ -194,3 +198,77 @@ def test_prompt_works_without_storage(run):
     )
     assert result["filled"].startswith("Project name: Recipe box\nProject type: API\n")
     assert result["after"] == DEFAULT_PROMPT
+
+
+def test_progress_and_undo_work_without_storage(run):
+    result = run(
+        FILL + "fill('idea','A bot');el('[data-step-checkbox]').click();"
+        "const reset=el('#reset-progress'),count=el('#progress-count');"
+        "const states=[];const note=function(){states.push([count.textContent,prompt().includes('A bot'),reset.textContent])};"
+        "note();reset.click();note();reset.click();note();return states",
+        before="Object.defineProperty(window,'localStorage',{get:function(){throw new Error('blocked')}});",
+    )
+    assert result == [
+        ["1", True, "Reset progress and idea"],
+        ["0", False, "Undo reset"],
+        ["1", True, "Reset progress and idea"],
+    ]
+
+
+def test_undo_is_not_offered_when_it_would_lose_new_text(run):
+    result = run(
+        FILL + "const reset=el('#reset-progress');fill('idea','Old');reset.click();fill('idea','New');"
+        "const label=reset.textContent;reset.click();reset.click();"
+        "return {label,idea:el('[data-idea=idea]').value}"
+    )
+    assert result == {"label": "Reset progress and idea", "idea": "New"}
+
+
+def test_reset_of_an_empty_page_has_nothing_to_undo(run):
+    assert (
+        run("el('#reset-progress').click();return el('#reset-progress').textContent")
+        == "Reset progress and idea"
+    )
+
+
+def test_changes_are_announced_to_screen_readers(run):
+    result = run(
+        "const said=[];const wait=function(){return new Promise(function(done){setTimeout(done,20)})};"
+        "const note=function(){said.push(el('#announce').textContent)};"
+        "el('[data-step-checkbox]').click();note();"
+        "el('#idea-prompt .copy-btn').click();await wait();note();"
+        "el('#reset-progress').click();note();el('#reset-progress').click();note();"
+        "return {said,labels:Array.from(document.querySelectorAll('.copy-btn:not(.download-btn)')).map(function(b){return b.getAttribute('aria-label')})}"
+    )
+    assert result["said"] == [
+        "1 of 3 steps done",
+        "Copied",
+        "Progress and idea cleared",
+        "Progress and idea restored",
+    ]
+    assert "Copy: macOS, Linux, WSL" in result["labels"]
+    assert all(label.startswith("Copy: ") and len(label) > 8 for label in result["labels"])
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def test_unchanged_page_runs_under_its_security_policy(tmp_path):
+    root = Path(__file__).parents[1]
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=root)) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        process = subprocess.run(
+            [
+                CHROME, "--headless", "--no-sandbox", "--disable-gpu", "--disable-background-networking",
+                f"--user-data-dir={tmp_path}", "--enable-logging=stderr", "--v=0",
+                "--virtual-time-budget=3000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/",
+            ],
+            capture_output=True, text=True, encoding="utf-8", timeout=60, check=True,
+        )
+        server.shutdown()
+    assert 'data-theme="light"' in process.stdout
+    assert "hljs-" in process.stdout
+    assert 'aria-label="Switch to dark theme"' in process.stdout
+    assert "Content Security Policy" not in process.stderr
