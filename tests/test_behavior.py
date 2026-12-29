@@ -52,7 +52,7 @@ def run(tmp_path):
             [
                 CHROME, "--headless", "--no-sandbox", "--disable-gpu", "--disable-background-networking",
                 f"--user-data-dir={tmp_path / 'profile'}",
-                "--virtual-time-budget=3000", "--dump-dom", target.as_uri(),
+                "--window-size=1280,900", "--virtual-time-budget=3000", "--dump-dom", target.as_uri(),
             ],
             capture_output=True, text=True, encoding="utf-8", timeout=60, check=True,
         ).stdout
@@ -308,7 +308,7 @@ def test_unchanged_page_runs_under_its_security_policy(tmp_path):
             [
                 CHROME, "--headless", "--no-sandbox", "--disable-gpu", "--disable-background-networking",
                 f"--user-data-dir={tmp_path}", "--enable-logging=stderr", "--v=0",
-                "--virtual-time-budget=3000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/",
+                "--window-size=1280,900", "--virtual-time-budget=3000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/",
             ],
             capture_output=True, text=True, encoding="utf-8", timeout=60, check=True,
         )
@@ -317,3 +317,16 @@ def test_unchanged_page_runs_under_its_security_policy(tmp_path):
     assert "hljs-" in process.stdout
     assert 'aria-label="Switch to dark theme"' in process.stdout
     assert "Content Security Policy" not in process.stderr
+
+
+def test_note_on_the_preview_covers_no_text(run):
+    covered = run(
+        "const note=el('.team-tab').getBoundingClientRect();"
+        "const range=document.createRange();"
+        "return Array.from(el('.terminal-mini').childNodes).filter(function(node){"
+        "range.selectNodeContents(node);"
+        "return Array.from(range.getClientRects()).some(function(box){"
+        "return box.left<note.right&&box.right>note.left&&box.top<note.bottom&&box.bottom>note.top})})"
+        ".map(function(node){return node.textContent})"
+    )
+    assert covered == []
