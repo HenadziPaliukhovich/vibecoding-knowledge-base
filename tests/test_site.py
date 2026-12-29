@@ -204,6 +204,11 @@ def test_commands_work_in_every_shell():
     assert not any("&&" in command or "&amp;&amp;" in command for command in commands)
 
 
+def test_placeholders_in_commands_are_explained():
+    step = re.search(r"<li>((?:(?!<li>).)*?)<span class=\"code-label\">Terminal</span><pre>.{0,90}git config", SOURCE, re.S)[1]
+    assert "your own name and email" in step
+
+
 def test_rules_ask_for_one_approval():
     rules = re.search(r'id="rules-prompt">.*?<code[^>]*>(.*?)</code>', SOURCE, re.S)[1]
     assert rules.count("Wait for my approval") == 1
